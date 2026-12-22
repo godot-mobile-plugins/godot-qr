@@ -28,7 +28,10 @@ func _update_plugin() -> void:
 		if Engine.has_singleton(PLUGIN_SINGLETON_NAME):
 			_plugin_singleton = Engine.get_singleton(PLUGIN_SINGLETON_NAME)
 			_connect_signals()
-		elif not Engine.is_editor_hint():
+		elif OS.has_feature("editor_runtime"):
+			# Run from the Godot editor: the mobile plugin can't be present, so only warn
+			GmpLogger.log_warn("%s singleton not found on this platform!" % PLUGIN_SINGLETON_NAME)
+		elif not OS.has_feature("editor"):
 			GmpLogger.log_error("%s singleton not found on this platform!" % PLUGIN_SINGLETON_NAME)
 
 
@@ -58,7 +61,9 @@ func generate_qr_image(
 				__image_info.get_buffer()
 			)
 		else:
-			GmpLogger.log_error("Failed to generate QR image: Invalid data returned from plugin.")
+			GmpLogger.log_error(
+				"%s: Failed to generate QR image: Invalid data returned from plugin." % PLUGIN_SINGLETON_NAME
+			)
 	else:
 		GmpLogger.log_error("%s plugin not initialized" % PLUGIN_SINGLETON_NAME)
 
@@ -85,7 +90,7 @@ func scan_qr_image(a_image: Image) -> void:
 		# Pass the raw dictionary data to the plugin
 		_plugin_singleton.scan_qr(ImageInfo.create_from_image(scan_image).get_raw_data())
 	else:
-		log_error("%s plugin not initialized" % PLUGIN_SINGLETON_NAME)
+		GmpLogger.log_error("%s plugin not initialized" % PLUGIN_SINGLETON_NAME)
 
 
 func _on_qr_detected(a_dict: String) -> void:
@@ -94,15 +99,3 @@ func _on_qr_detected(a_dict: String) -> void:
 
 func _on_qr_scan_failed(a_dict: Dictionary) -> void:
 	qr_scan_failed.emit(ScanError.new(a_dict))
-
-
-static func log_error(a_description: String) -> void:
-	push_error("%s: %s" % [PLUGIN_SINGLETON_NAME, a_description])
-
-
-static func log_warn(a_description: String) -> void:
-	push_warning("%s: %s" % [PLUGIN_SINGLETON_NAME, a_description])
-
-
-static func log_info(a_description: String) -> void:
-	print_rich("[color=lime]%s: INFO: %s[/color]" % [PLUGIN_SINGLETON_NAME, a_description])
