@@ -20,10 +20,10 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
@@ -101,10 +101,31 @@ class ScanErrorTest {
 		}
 
 		@Test
-		@DisplayName("'code' value is the exact Code enum instance")
-		void codeValue_isEnumInstance() {
+		@DisplayName("'code' value is the Code enum's ordinal")
+		void codeValue_isOrdinal() {
 			Dictionary dict = new ScanError(Code.NO_CODE_DETECTED, "none").buildRawData();
-			assertSame(Code.NO_CODE_DETECTED, dict.get("code"));
+			assertEquals(Code.NO_CODE_DETECTED.ordinal(), dict.get("code"));
+		}
+
+		@ParameterizedTest(name = "Code.{0} is sent as an Integer")
+		@EnumSource(Code.class)
+		@DisplayName("'code' value is an Integer, not the enum instance (Godot cannot convert Java enums)")
+		void codeValue_isInteger(Code code) {
+			Object value = new ScanError(code, "test").buildRawData().get("code");
+			assertInstanceOf(Integer.class, value,
+					"code must be sent as an int so GDScript receives a ScanError.Code value");
+		}
+
+		@Test
+		@DisplayName("'code' values match the GDScript ScanError.Code enum")
+		void codeValues_matchGdscriptEnum() {
+			assertAll(
+					() -> assertEquals(0, new ScanError(Code.NONE, "").buildRawData().get("code")),
+					() -> assertEquals(1, new ScanError(Code.INVALID_IMAGE, "").buildRawData().get("code")),
+					() -> assertEquals(2, new ScanError(Code.NO_CODE_DETECTED, "").buildRawData().get("code")),
+					() -> assertEquals(3, new ScanError(Code.SCANNER_FAILURE, "").buildRawData().get("code")),
+					() -> assertEquals(4, new ScanError(Code.INTERNAL_ERROR, "").buildRawData().get("code"))
+			);
 		}
 
 		@Test
@@ -175,7 +196,7 @@ class ScanErrorTest {
 		void codeAndDescription_storedCorrectly(Code code, String description) {
 			Dictionary dict = new ScanError(code, description).buildRawData();
 			assertAll(
-					() -> assertSame(code, dict.get("code"),
+					() -> assertEquals(code.ordinal(), dict.get("code"),
 							"code mismatch for " + code),
 					() -> assertEquals(description, dict.get("description"),
 							"description mismatch for " + code)
@@ -196,28 +217,28 @@ class ScanErrorTest {
 		@DisplayName("invalidImage() fixture builds INVALID_IMAGE code")
 		void invalidImageFixture_hasCorrectCode() {
 			Dictionary dict = ScanErrorFixtures.invalidImageDict();
-			assertSame(Code.INVALID_IMAGE, dict.get("code"));
+			assertEquals(Code.INVALID_IMAGE.ordinal(), dict.get("code"));
 		}
 
 		@Test
 		@DisplayName("noCodeDetected() fixture builds NO_CODE_DETECTED code")
 		void noCodeDetectedFixture_hasCorrectCode() {
 			Dictionary dict = ScanErrorFixtures.noCodeDetectedDict();
-			assertSame(Code.NO_CODE_DETECTED, dict.get("code"));
+			assertEquals(Code.NO_CODE_DETECTED.ordinal(), dict.get("code"));
 		}
 
 		@Test
 		@DisplayName("scannerFailure() fixture builds SCANNER_FAILURE code")
 		void scannerFailureFixture_hasCorrectCode() {
 			Dictionary dict = ScanErrorFixtures.scannerFailureDict();
-			assertSame(Code.SCANNER_FAILURE, dict.get("code"));
+			assertEquals(Code.SCANNER_FAILURE.ordinal(), dict.get("code"));
 		}
 
 		@Test
 		@DisplayName("internalError() fixture builds INTERNAL_ERROR code")
 		void internalErrorFixture_hasCorrectCode() {
 			Dictionary dict = ScanErrorFixtures.internalErrorDict();
-			assertSame(Code.INTERNAL_ERROR, dict.get("code"));
+			assertEquals(Code.INTERNAL_ERROR.ordinal(), dict.get("code"));
 		}
 
 		@Test
