@@ -39,9 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -438,7 +437,7 @@ class QRPluginTest {
 			plugin.scan_qr(ImageInfoFixtures.emptyImageDict());
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.INVALID_IMAGE, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.INVALID_IMAGE.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -447,7 +446,7 @@ class QRPluginTest {
 			plugin.scan_qr(ImageInfoFixtures.imageDictMissingBuffer(256, 256));
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.INVALID_IMAGE, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.INVALID_IMAGE.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -456,7 +455,7 @@ class QRPluginTest {
 			plugin.scan_qr(ImageInfoFixtures.imageDictZeroWidth(256));
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.INVALID_IMAGE, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.INVALID_IMAGE.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -465,7 +464,7 @@ class QRPluginTest {
 			plugin.scan_qr(ImageInfoFixtures.imageDictZeroHeight(256));
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.INVALID_IMAGE, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.INVALID_IMAGE.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -535,7 +534,7 @@ class QRPluginTest {
 			triggerSuccess(Collections.singletonList(mockBarcode));
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.SCANNER_FAILURE, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.SCANNER_FAILURE.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -545,7 +544,7 @@ class QRPluginTest {
 			triggerSuccess(Collections.emptyList());
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.NO_CODE_DETECTED, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.NO_CODE_DETECTED.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -593,7 +592,7 @@ class QRPluginTest {
 			triggerFailure(new RuntimeException("MLKit internal error"));
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.SCANNER_FAILURE, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.SCANNER_FAILURE.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -617,7 +616,7 @@ class QRPluginTest {
 			plugin.scan_qr(ImageInfoFixtures.validImageDict());
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.INTERNAL_ERROR, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.INTERNAL_ERROR.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -630,7 +629,7 @@ class QRPluginTest {
 			plugin.scan_qr(ImageInfoFixtures.validImageDict());
 
 			assertEquals(QRPlugin.QR_SCAN_FAILED_SIGNAL, plugin.lastSignal().name);
-			assertSame(Code.INTERNAL_ERROR, plugin.lastErrorDict().get("code"));
+			assertEquals(Code.INTERNAL_ERROR.ordinal(), plugin.lastErrorDict().get("code"));
 		}
 
 		@Test
@@ -718,7 +717,7 @@ class QRPluginTest {
 			plugin.emittedSignals.stream()
 					.filter(c -> c.name.equals(QRPlugin.QR_SCAN_FAILED_SIGNAL))
 					.map(c -> (Dictionary) c.args[0])
-					.forEach(d -> assertNotSame(Code.INVALID_IMAGE, d.get("code"),
+					.forEach(d -> assertNotEquals(Code.INVALID_IMAGE.ordinal(), d.get("code"),
 							"scan_qr must not reject the output of generate_qr"));
 		}
 	}
