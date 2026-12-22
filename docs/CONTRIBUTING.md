@@ -1555,7 +1555,7 @@ Several workflows reference local composite actions under `.github/actions/` rat
 ./script/install.sh -t /path/to/your/project -z /path/to/QRPlugin-*.zip
 
 # Example
-./script/install.sh -t ~/MyGame -z release/QRPlugin-Multi-v1.2.zip
+./script/install.sh -t ~/MyGame -z release/QRPlugin-Multi-v1.3.zip
 ```
 
 ---
